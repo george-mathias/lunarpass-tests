@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('misison control', () => {
 
-    test('create a new mission', async ({ page }) => {
+    test('should create a new mission', async ({ page }) => {
 
         const mission: Mission = {
             id: faker.helpers.fromRegExp('LP-[0-9]{4}[A-Z]'),
@@ -46,5 +46,23 @@ test.describe('misison control', () => {
 
         await registerPage.submit(mission)
         await expect(toast.message).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
+    })
+
+    test('should show validation error when entering an invalid mission ID', async ({ page }) => {
+
+        const mission: Mission = {
+            id: 'XPTO123',
+            rocket: 'Starship',
+            lunarBase: 'aurora',
+            departureDate: '2027-01-30',
+            returnDate: '06 de fev. de 2027',
+            price: '1000'
+        }
+
+        await dashPage.addNewMissionButton.click()
+        await expect(registerPage.title).toBeVisible()
+
+        await registerPage.submit(mission)
+        await expect(registerPage.alert).toHaveText('Use o formato LP-0000')
     })
 })
