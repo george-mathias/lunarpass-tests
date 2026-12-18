@@ -65,4 +65,22 @@ test.describe('misison control', () => {
         await registerPage.submit(mission)
         await expect(registerPage.alert).toHaveText('Use o formato LP-0000')
     })
+
+    test('should not create a new mission when entering a duplicate mission ID', async ({ page }) => {
+
+        const mission: Mission = {
+            id: 'LP-0127A',
+            rocket: 'Starship',
+            lunarBase: 'aurora',
+            departureDate: '2027-01-30',
+            returnDate: '06 de fev. de 2027',
+            price: '1000'
+        }
+
+        await dashPage.addNewMissionButton.click()
+        await expect(registerPage.title).toBeVisible()
+
+        await registerPage.submit(mission)
+        await expect(registerPage.alert).toHaveText('Já existe uma missão com este ID.')
+    })
 })
