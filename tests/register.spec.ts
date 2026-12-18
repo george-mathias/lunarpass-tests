@@ -1,17 +1,27 @@
 import { test, expect } from '@playwright/test'
-import { LoginPage } from '../pages/login.page'
-import { Navbar } from '../pages/components/navbar'
 import { faker } from '@faker-js/faker'
+import { LoginPage } from '../pages/login.page'
 import { Mission } from '../support/mission.interface.ts'
+import { DashPage } from '../pages/dash.page.ts'
+import { RegisterPage } from '../pages/register.page.ts'
+import { Navbar } from '../pages/components/navbar'
+import { Toast } from '../pages/components/toast.ts'
 
 let loginPage: LoginPage
+let dashPage: DashPage
+let registerPage: RegisterPage
 let navbar: Navbar
+let toast: Toast
 
 test.beforeEach(async ({ page }) => {
     const adminData = { email: 'buzz@lunarpass.dev', password: 'pwd123' }
 
     loginPage = new LoginPage(page)
+    dashPage = new DashPage(page)
+    registerPage = new RegisterPage(page)
+
     navbar = new Navbar(page)
+    toast = new Toast(page)
 
     await loginPage.go()
     await loginPage.login(adminData.email, adminData.password)
@@ -31,17 +41,10 @@ test.describe('misison control', () => {
             price: '1000'
         }
 
-        await page.getByRole('link', { name: 'Nova missão' }).click()
-        await expect(page.getByRole('heading', { name: 'Programar missão' })).toBeVisible()
+        await dashPage.addNewMissionButton.click()
+        await expect(registerPage.title).toBeVisible()
 
-        await page.getByRole('textbox', { name: 'ID da missão' }).fill(mission.id)
-        await page.getByRole('textbox', { name: 'Foguete' }).fill(mission.rocket)
-        await page.getByLabel('Base lunar').selectOption(mission.lunarBase)
-        await page.getByRole('textbox', { name: 'Data de partida' }).fill(mission.departureDate)
-        await expect(page.getByTestId('mission-form-return-date')).toContainText(mission.returnDate)
-
-        await page.getByRole('spinbutton', { name: 'Preço por passagem (USD)' }).fill(mission.price)
-        await page.getByRole('button', { name: 'Salvar missão' }).click()
-        await expect(page.getByText('A nova missão foi adicionada')).toBeVisible()
+        await registerPage.submit(mission)
+        await expect(toast.message).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
     })
 })
