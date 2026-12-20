@@ -34,13 +34,17 @@ test.describe('misison control', () => {
     test('should create a new mission', async ({ page }) => {
 
         const mission: Mission = {
-            id: faker.helpers.fromRegExp('LP-[0-9]{4}[A-Z]'),
+            id: 'LP-2701Z',
             rocket: 'Starship',
             baseId: 'aurora',
             departureDate: '2027-01-30',
             returnDate: '2027-02-06',
             price: 1000.00
         }
+
+        await deleteReservation(mission.id)
+        await deleteTicket(mission.id)
+        await deleteMission(mission.id)
 
         await dashPage.addNewMissionButton.click()
         await expect(registerPage.title).toBeVisible()
@@ -70,7 +74,7 @@ test.describe('misison control', () => {
     test('should not create a new mission when entering a duplicate mission ID', async ({ page }) => {
 
         const mission: Mission = {
-            id: 'LP-0127A',
+            id: 'LP-0127Z',
             rocket: 'Starship',
             baseId: 'aurora',
             departureDate: '2027-01-30',
