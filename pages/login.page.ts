@@ -1,7 +1,6 @@
 import { Page, Locator, expect } from '@playwright/test'
 
 export class LoginPage {
-
     readonly page: Page
     readonly alert: Locator
     readonly logoutButton: Locator
@@ -14,7 +13,6 @@ export class LoginPage {
 
     async go() {
         await this.page.goto('http://localhost:3000/mission-control')
-
         const message = this.page.getByText('Entre para gerenciar as missões da Lunar Pass.')
         await expect(message).toBeVisible()
     }
