@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { faker } from '@faker-js/faker'
 import { LoginPage } from '../pages/login.page'
-import { Mission } from '../support/mission.interface.ts'
+import { Mission } from '../support/types.interface.ts'
 import { DashPage } from '../pages/dash.page.ts'
 import { RegisterPage } from '../pages/register.page.ts'
 import { Navbar } from '../pages/components/navbar'
@@ -36,10 +36,10 @@ test.describe('misison control', () => {
         const mission: Mission = {
             id: faker.helpers.fromRegExp('LP-[0-9]{4}[A-Z]'),
             rocket: 'Starship',
-            lunarBase: 'aurora',
+            baseId: 'aurora',
             departureDate: '2027-01-30',
-            returnDate: '06 de fev. de 2027',
-            price: '1000'
+            returnDate: '2027-02-06',
+            price: 1000.00
         }
 
         await dashPage.addNewMissionButton.click()
@@ -54,10 +54,10 @@ test.describe('misison control', () => {
         const mission: Mission = {
             id: 'XPTO123',
             rocket: 'Starship',
-            lunarBase: 'aurora',
+            baseId: 'aurora',
             departureDate: '2027-01-30',
-            returnDate: '06 de fev. de 2027',
-            price: '1000'
+            returnDate: '2027-02-06',
+            price: 1000.00
         }
 
         await dashPage.addNewMissionButton.click()
@@ -72,16 +72,16 @@ test.describe('misison control', () => {
         const mission: Mission = {
             id: 'LP-0127A',
             rocket: 'Starship',
-            lunarBase: 'aurora',
+            baseId: 'aurora',
             departureDate: '2027-01-30',
-            returnDate: '06 de fev. de 2027',
-            price: '1000'
+            returnDate: '2027-02-06',
+            price: 1000.00
         }
 
         await deleteReservation(mission.id)
         await deleteTicket(mission.id)
         await deleteMission(mission.id)
-        await insertMission(mission.id)
+        await insertMission(mission)
 
         await dashPage.addNewMissionButton.click()
         await expect(registerPage.title).toBeVisible()

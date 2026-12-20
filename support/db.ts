@@ -1,23 +1,13 @@
 import { Pool } from 'pg'
-import { Kysely, PostgresDialect } from 'kysely'
+import { Kysely, PostgresDialect, CamelCasePlugin } from 'kysely'
+import { Mission, Reservation, Ticket } from './types.interface'
 
 const connectionString = 'postgresql://postgres:bLxgp6X6g7iDIOKx@db.fxztapbhrsgknlwvcdzx.supabase.co:5432/postgres'
 
 interface Database {
-    missions: {
-        id: string,
-        rocket: string,
-        base_id: string,
-        departure_date: string,
-        return_date: string,
-        price: number
-    },
-    reservations: {
-        mission_id: string
-    },
-    tickets: {
-        mission_id: string
-    }
+    missions: Mission,
+    reservations: Reservation,
+    tickets: Ticket
 }
 
 const dialect = new PostgresDialect({
@@ -33,19 +23,13 @@ const dialect = new PostgresDialect({
 // to communicate with your database.
 export const db = new Kysely<Database>({
     dialect,
+    plugins: [new CamelCasePlugin()]
 })
 
-export async function insertMission(id: string) {
+export async function insertMission(mission: Mission) {
     await db
         .insertInto('missions')
-        .values({
-            id,
-            rocket: 'Starship',
-            base_id: 'aurora',
-            departure_date: '2028-01-20',
-            return_date: '2028-01-27',
-            price: 1000.00
-        })
+        .values(mission)
         .execute()
 }
 
@@ -59,13 +43,13 @@ export async function deleteMission(id: string) {
 export async function deleteReservation(missionId: string) {
     await db
         .deleteFrom('reservations')
-        .where('mission_id', '=', missionId)
+        .where('missionId', '=', missionId)
         .execute()
 }
 
 export async function deleteTicket(missionId: string) {
     await db
         .deleteFrom('tickets')
-        .where('mission_id', '=', missionId)
+        .where('missionId', '=', missionId)
         .execute()
 }
