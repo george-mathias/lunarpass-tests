@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { faker } from '@faker-js/faker'
 import { LoginPage } from '../pages/login.page'
 import { Mission } from '../support/types.interface.ts'
 import { DashPage } from '../pages/dash.page.ts'
