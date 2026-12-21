@@ -17,10 +17,6 @@ const dialect = new PostgresDialect({
     })
 })
 
-// postgresql://postgres:[YOUR-DATABASE-PASSWORD]@db.fxztapbhrsgknlwvcdzx.supabase.co:5432/postgres
-
-
-// to communicate with your database.
 export const db = new Kysely<Database>({
     dialect,
     plugins: [new CamelCasePlugin()]
@@ -52,4 +48,19 @@ export async function deleteTicket(missionId: string) {
         .deleteFrom('tickets')
         .where('missionId', '=', missionId)
         .execute()
+}
+
+
+// custom functions
+export async function cleanMission(mission: Mission) {
+    await deleteReservation(mission.id)
+    await deleteTicket(mission.id)
+    await deleteMission(mission.id)
+}
+
+export async function cleanAndInsertMission(mission: Mission) {
+    await deleteReservation(mission.id)
+    await deleteTicket(mission.id)
+    await deleteMission(mission.id)
+    await insertMission(mission)
 }

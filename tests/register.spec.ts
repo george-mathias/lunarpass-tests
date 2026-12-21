@@ -5,7 +5,7 @@ import { DashPage } from '../pages/dash.page.ts'
 import { RegisterPage } from '../pages/register.page.ts'
 import { Navbar } from '../pages/components/navbar'
 import { Toast } from '../pages/components/toast.ts'
-import { insertMission, deleteMission, deleteReservation, deleteTicket } from '../support/db.ts'
+import { cleanMission, cleanAndInsertMission } from '../support/db.ts'
 
 let loginPage: LoginPage
 let dashPage: DashPage
@@ -41,9 +41,7 @@ test.describe('misison control', () => {
             price: 1000.00
         }
 
-        await deleteReservation(mission.id)
-        await deleteTicket(mission.id)
-        await deleteMission(mission.id)
+        await cleanMission(mission)
 
         await dashPage.addNewMissionButton.click()
         await expect(registerPage.title).toBeVisible()
@@ -81,10 +79,7 @@ test.describe('misison control', () => {
             price: 1000.00
         }
 
-        await deleteReservation(mission.id)
-        await deleteTicket(mission.id)
-        await deleteMission(mission.id)
-        await insertMission(mission)
+        await cleanAndInsertMission(mission)        
 
         await dashPage.addNewMissionButton.click()
         await expect(registerPage.title).toBeVisible()
