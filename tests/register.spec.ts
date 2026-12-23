@@ -1,36 +1,18 @@
-import { test, expect } from '@playwright/test'
-import { LoginPage } from '../pages/login.page'
+import { test, expect } from '../support'
 import { Mission } from '../support/types.interface.ts'
-import { DashPage } from '../pages/dash.page.ts'
-import { RegisterPage } from '../pages/register.page.ts'
-import { Navbar } from '../pages/components/navbar'
-import { Toast } from '../pages/components/toast.ts'
 import { cleanMission, cleanAndInsertMission } from '../support/db.ts'
 
-let loginPage: LoginPage
-let dashPage: DashPage
-let registerPage: RegisterPage
-let navbar: Navbar
-let toast: Toast
-
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ app }) => {
     const adminData = { email: 'buzz@lunarpass.dev', password: 'pwd123' }
 
-    loginPage = new LoginPage(page)
-    dashPage = new DashPage(page)
-    registerPage = new RegisterPage(page)
-
-    navbar = new Navbar(page)
-    toast = new Toast(page)
-
-    await loginPage.go()
-    await loginPage.login(adminData.email, adminData.password)
-    await expect(navbar.logout).toBeVisible({ timeout: 10_000 }) // explicit timeout
+    await app.loginPage.go()
+    await app.loginPage.login(adminData.email, adminData.password)
+    await expect(app.navbar.logout).toBeVisible({ timeout: 10_000 }) // explicit timeout
 })
 
 test.describe('misison control', () => {
 
-    test('should create a new mission', async ({ page }) => {
+    test('should create a new mission', async ({ app }) => {
 
         const mission: Mission = {
             id: 'LP-2701Z',
@@ -43,14 +25,14 @@ test.describe('misison control', () => {
 
         await cleanMission(mission)
 
-        await dashPage.addNewMissionButton.click()
-        await expect(registerPage.title).toBeVisible()
+        await app.dashPage.addNewMissionButton.click()
+        await expect(app.registerPage.title).toBeVisible()
 
-        await registerPage.submit(mission)
-        await expect(toast.message).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
+        await app.registerPage.submit(mission)
+        await expect(app.toast.message).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
     })
 
-    test('should show validation error when entering an invalid mission ID', async ({ page }) => {
+    test('should show validation error when entering an invalid mission ID', async ({ app }) => {
 
         const mission: Mission = {
             id: 'XPTO123',
@@ -61,14 +43,14 @@ test.describe('misison control', () => {
             price: 1000.00
         }
 
-        await dashPage.addNewMissionButton.click()
-        await expect(registerPage.title).toBeVisible()
+        await app.dashPage.addNewMissionButton.click()
+        await expect(app.registerPage.title).toBeVisible()
 
-        await registerPage.submit(mission)
-        await expect(registerPage.alert).toHaveText('Use o formato LP-0000')
+        await app.registerPage.submit(mission)
+        await expect(app.registerPage.alert).toHaveText('Use o formato LP-0000')
     })
 
-    test('should not create a new mission when entering a duplicate mission ID', async ({ page }) => {
+    test('should not create a new mission when entering a duplicate mission ID', async ({ app }) => {
 
         const mission: Mission = {
             id: 'LP-0127Z',
@@ -81,10 +63,10 @@ test.describe('misison control', () => {
 
         await cleanAndInsertMission(mission)        
 
-        await dashPage.addNewMissionButton.click()
-        await expect(registerPage.title).toBeVisible()
-        await registerPage.submit(mission)
+        await app.dashPage.addNewMissionButton.click()
+        await expect(app.registerPage.title).toBeVisible()
+        await app.registerPage.submit(mission)
 
-        await expect(registerPage.alert).toHaveText('Já existe uma missão com este ID.')
+        await expect(app.registerPage.alert).toHaveText('Já existe uma missão com este ID.')
     })
 })

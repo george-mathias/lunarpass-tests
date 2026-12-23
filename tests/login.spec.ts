@@ -1,48 +1,41 @@
-import { test, expect } from '@playwright/test'
-import { LoginPage } from '../pages/login.page'
-import { Navbar } from '../pages/components/navbar'
+import { test, expect } from '../support'
 
-let loginPage: LoginPage
-let navbar: Navbar
-
-test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page)
-    navbar = new Navbar(page)
-    await loginPage.go()
+test.beforeEach(async ({ app }) => {
+    await app.loginPage.go()
 });
 
-test('Verify user can authenticate to Mission Control', async ({ page }) => {
+test('Verify user can authenticate to Mission Control', async ({ app }) => {
     const adminData = { email: 'buzz@lunarpass.dev', password: 'pwd123' }
-    await loginPage.login(adminData.email, adminData.password)
-    await expect(navbar.logout).toBeVisible()
+    await app.loginPage.login(adminData.email, adminData.password)
+    await expect(app.navbar.logout).toBeVisible()
 })
 
-test('Verify user cannot authenticate to Mission Control using wrong password', async ({ page }) => {
+test('Verify user cannot authenticate to Mission Control using wrong password', async ({ app }) => {
     const adminData = { email: 'buzz@lunarpass.dev', password: '123pwd' }
-    await loginPage.login(adminData.email, adminData.password)
-    await expect(loginPage.alert).toHaveText('E-mail ou senha inválidos.')
+    await app.loginPage.login(adminData.email, adminData.password)
+    await expect(app.loginPage.alert).toHaveText('E-mail ou senha inválidos.')
 })
 
-test('Verify user cannot authenticate to Mission Control using unregistered email', async ({ page }) => {
+test('Verify user cannot authenticate to Mission Control using unregistered email', async ({ app }) => {
     const adminData = { email: 'buss@lunarpass.dev', password: 'pwd123' }
-    await loginPage.login(adminData.email, adminData.password)
-    await expect(loginPage.alert).toHaveText('E-mail ou senha inválidos.')
+    await app.loginPage.login(adminData.email, adminData.password)
+    await expect(app.loginPage.alert).toHaveText('E-mail ou senha inválidos.')
 })
 
-test('Verify user cannot authenticate to Mission Control using blank password', async ({ page }) => {
+test('Verify user cannot authenticate to Mission Control using blank password', async ({ app }) => {
     const adminData = { email: 'buss@lunarpass.dev', password: '' }
-    await loginPage.login(adminData.email, adminData.password)
-    await expect(loginPage.alert).toHaveText('Informe a senha')
+    await app.loginPage.login(adminData.email, adminData.password)
+    await expect(app.loginPage.alert).toHaveText('Informe a senha')
 })
 
-test('Verify user cannot authenticate to Mission Control using blank email', async ({ page }) => {
+test('Verify user cannot authenticate to Mission Control using blank email', async ({ app }) => {
     const adminData = { email: '', password: 'pwd123' }
-    await loginPage.login(adminData.email, adminData.password)
-    await expect(loginPage.alert).toHaveText('Informe um e-mail válido')
+    await app.loginPage.login(adminData.email, adminData.password)
+    await expect(app.loginPage.alert).toHaveText('Informe um e-mail válido')
 })
 
-test('Verify user cannot authenticate to Mission Control using blank email and password', async ({ page }) => {
+test('Verify user cannot authenticate to Mission Control using blank email and password', async ({ app }) => {
     const adminData = { email: '', password: '' }
-    await loginPage.login(adminData.email, adminData.password)
-    await expect(loginPage.alert).toHaveText('Informe um e-mail válido')
+    await app.loginPage.login(adminData.email, adminData.password)
+    await expect(app.loginPage.alert).toHaveText('Informe um e-mail válido')
 })
